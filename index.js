@@ -1,9 +1,7 @@
 const { Client, GatewayIntentBits, ActivityType } = require('discord.js');
 const { DisTube } = require('distube');
-const { YouTubePlugin } = require('@distube/youtube');
 const { SpotifyPlugin } = require('@distube/spotify');
 
-// إنشاء العميل
 const client = new Client({
     intents: [
         GatewayIntentBits.Guilds,
@@ -13,27 +11,23 @@ const client = new Client({
     ],
 });
 
-// إعداد Distube مع المشغلات
 const distube = new DisTube(client, {
     emitNewSongOnly: true,
     leaveOnStop: true,
     leaveOnFinish: true,
     leaveOnEmpty: true,
     plugins: [
-        new YouTubePlugin(),
         new SpotifyPlugin({
             emitEventsAfterFetching: true,
         }),
     ],
 });
 
-// عند تشغيل البوت
 client.on('ready', () => {
     console.log(`✅ البوت شغال كـ ${client.user.tag}`);
     client.user.setActivity('🎵 !play', { type: ActivityType.Listening });
 });
 
-// الاستماع للأوامر
 client.on('messageCreate', async (message) => {
     if (message.author.bot) return;
     if (!message.content.startsWith('!')) return;
@@ -80,7 +74,6 @@ client.on('messageCreate', async (message) => {
     }
 });
 
-// أحداث Distube
 distube.on('playSong', (queue, song) => {
     queue.textChannel.send(`🎵 الآن يشغل: **${song.name}** - \`${song.formattedDuration}\``);
 });
@@ -94,5 +87,4 @@ distube.on('error', (channel, error) => {
     if (channel) channel.send('❌ حدث خطأ في التشغيل');
 });
 
-// تسجيل الدخول
 client.login(process.env.TOKEN);
